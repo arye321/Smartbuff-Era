@@ -630,6 +630,7 @@ function SMARTBUFF_OnEvent(self, event, ...)
       SMARTBUFF_SyncBuffTimers();
       SMARTBUFF_Check(1, true);
     end
+    SMARTBUFF_RebindKeys();
 
   elseif (event == "PLAYER_STARTED_MOVING") then
 	isPlayerMoving = true;
@@ -3423,6 +3424,12 @@ function SMARTBUFF_RebindKeys()
 
   -- Use override bindings so the key triggers the secure button (works in combat, doesn't alter saved bindings)
   ClearOverrideBindings(SmartBuffFrame);
+  if (not O.Toggle) then
+    isKeyUpChanged = false;
+    isKeyDownChanged = false;
+    isRebinding = false;
+    return;
+  end
   if (key1) then
     SetOverrideBindingClick(SmartBuffFrame, false, key1, "SmartBuff_KeyButton", "LeftButton");
   end
@@ -3541,6 +3548,9 @@ function SMARTBUFF_OToggle()
   SMARTBUFF_CheckMiniMapButton();
   if (O.Toggle) then
     SMARTBUFF_SetTemplate();
+  end
+  if (not InCombatLockdown()) then
+    SMARTBUFF_RebindKeys();
   end
 end
 
